@@ -91,7 +91,9 @@ footer p{max-width:70ch;margin:8px auto}
 .st{width:.8em;height:.8em;vertical-align:-.05em;margin:0 .5em}.ic{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.4em}
 .band:hover div,.band:focus-within div{animation-play-state:paused}
 button,.btn,a{cursor:pointer}
-#tilt{perspective:900px}#tilt img{will-change:transform}
+#tilt{perspective:900px;display:grid;place-items:center}
+#dance{display:block;width:min(100%,460px);height:auto;filter:drop-shadow(0 0 28px rgba(61,255,196,.45)) drop-shadow(0 14px 18px rgba(0,0,0,.4));will-change:transform}
+#dance.blend{mix-blend-mode:screen}#tilt img{will-change:transform}
 #mb{display:none;width:44px;height:44px;border:2px solid var(--line);border-radius:12px;background:none;position:relative}
 #mb span,#mb span:before,#mb span:after{position:absolute;left:11px;width:18px;height:2px;background:var(--mint);content:"";transition:transform .2s}
 #mb span{top:20px}#mb span:before{top:-6px;left:0}#mb span:after{top:6px;left:0}
@@ -135,7 +137,7 @@ nav ul a.on{color:var(--mint)}
       <a class="btn ghost" href="https://x.com/TofuWhiteBlob" target="_blank" rel="noopener">@TofuWhiteBlob</a>
     </div>
   </div>
-  <figure id="tilt"><img src="img/3.jpg" alt="Tofu the cat and the green blob standing back to back with arms crossed"></figure>
+  <figure id="tilt"><video id="dance" autoplay muted loop playsinline preload="auto" poster="img/tofu-poster.png" aria-label="Tofu the cat dancing happily in a green hoodie"><source src="img/tofu-dance.webm" type="video/webm; codecs=vp9"><source src="img/tofu-dance.mp4" type="video/mp4"></video></figure>
 </div>
 <div class="wrap"><div class="ca" id="ca">
   <b>CA</b><code id="addr">0x43f93B5C423a886CCA213861236C335bAdBE8Db2</code>
@@ -268,7 +270,7 @@ $('#dl').onclick=()=>{const a=document.createElement('a');a.download='tofu-meme.
 if(window.gsap){gsap.registerPlugin(ScrollTrigger);gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
  gsap.from('.hero .tag,.hero .lead,.hero .cta,.ca',{opacity:0,y:24,duration:.5,stagger:.1,delay:.5,ease:'back.out(1.4)'});
  ScrollTrigger.batch('h2,.two>*,.gal button,.steps li,.poke',{start:'top 88%',once:true,onEnter:b=>gsap.from(b,{opacity:0,scale:.94,y:18,duration:.45,stagger:.08,ease:'back.out(1.4)'})});
- const f=$('#tilt'),im=f.querySelector('img');
+ const f=$('#tilt'),im=f.querySelector('video');
  f.onpointermove=e=>{const r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;gsap.to(im,{rotateY:x*14,rotateX:-y*14,duration:.4,overwrite:'auto'})};
  f.onpointerleave=()=>gsap.to(im,{rotateY:0,rotateX:0,duration:.6,ease:'elastic.out(1,.5)'});
  return()=>{}})}
@@ -301,6 +303,13 @@ function frame(){
 let last=0;(function loop(n){if(!rm.matches&&n-last>33){last=n;t+=.022;frame()}requestAnimationFrame(loop)})(0);frame();
 rm.addEventListener('change',frame);
 })();
+</script>
+<script>
+// Safari lacks reliable VP9 alpha: use the MP4 and blend its black away
+(()=>{const v=document.getElementById('dance'),ua=navigator.userAgent;
+if(/^((?!chrome|android|crios|fxios).)*safari/i.test(ua)||/iPad|iPhone|iPod/.test(ua)){v.innerHTML='<source src="img/tofu-dance.mp4" type="video/mp4">';v.classList.add('blend');v.load()}
+const go=()=>v.play().catch(()=>{});go();document.addEventListener('visibilitychange',()=>document.hidden?v.pause():go());
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.removeAttribute('autoplay');v.pause()}})();
 </script>
 </body>
 </html>
