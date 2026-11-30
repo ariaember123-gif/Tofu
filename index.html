@@ -22,8 +22,9 @@ h1,h2,h3,.logo{font-family:'Fredoka',sans-serif;font-weight:700;line-height:1.05
 a{color:inherit}
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
-nav{position:sticky;top:0;z-index:40;background:rgba(4,20,15,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:40;background:rgba(4,20,15,.7);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
 .logo{display:flex;align-items:center;gap:10px;font-size:24px;text-decoration:none}
 .logo img{width:36px;height:36px;border-radius:50%;border:2px solid var(--mint)}
@@ -33,7 +34,7 @@ nav ul a:hover{color:var(--mint)}
 .btn{display:inline-block;padding:12px 24px;border-radius:999px;font:600 17px 'Fredoka';text-decoration:none;border:2px solid var(--mint);background:var(--mint);color:#04140f;cursor:pointer;transition:transform .15s}
 .btn:hover{transform:translateY(-3px) rotate(-1.5deg)}
 .btn.ghost{background:transparent;color:var(--mint)}
-.hero{position:relative;padding:56px 0 40px;background:radial-gradient(ellipse at 70% 40%,var(--bg2),var(--bg) 70%)}
+.hero{position:relative;padding:56px 0 40px;}
 .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:30px;align-items:center}
 .hero h1{font-size:clamp(64px,13vw,150px);letter-spacing:-.02em}
 .hero h1 span{display:inline-block;animation:drop .7s cubic-bezier(.3,1.6,.5,1) both}
@@ -59,7 +60,7 @@ h2{font-size:clamp(38px,6vw,64px);margin-bottom:20px}
 .two p{color:var(--mut)}
 .two p strong{color:var(--tofu)}
 .cover{border-radius:28px;width:100%;border:2px solid var(--line)}
-.poke{text-align:center;background:linear-gradient(180deg,var(--bg2),var(--bg));border-radius:44px;border:2px solid var(--line);padding:50px 20px}
+.poke{text-align:center;background:rgba(4,20,15,.55);backdrop-filter:blur(6px);border-radius:44px;border:2px solid var(--line);padding:50px 20px}
 .poke p{color:var(--mut)}
 #blob{margin:26px auto 10px;width:min(230px,60vw);aspect-ratio:.82;background:var(--blob);border-radius:46% 46% 40% 40%/58% 58% 42% 42%;border:4px solid #0a5a56;box-shadow:inset -14px -18px 0 rgba(0,0,0,.14),0 0 50px rgba(61,255,196,.3);cursor:pointer;position:relative;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 #blob:active,#blob.sq{transform:scale(1.14,.82)}
@@ -114,6 +115,7 @@ nav ul a.on{color:var(--mint)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></symbol><symbol id="x" viewBox="0 0 24 24"><path fill="currentColor" d="M18.2 2h3.3l-7.2 8.3L23 22h-6.7l-5.2-6.8L5.1 22H1.8l7.7-8.8L1.4 2h6.9l4.7 6.2L18.2 2zm-1.2 18h1.8L7.3 3.9H5.4L17 20z"/></symbol><symbol id="cp" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 9h10v12H9zM5 15V3h10"/></symbol></svg>
+<canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <nav><div class="wrap">
   <a class="logo" href="#top"><img src="img/logo.jpg" alt="">Tofu</a>
@@ -269,12 +271,36 @@ if(window.gsap){gsap.registerPlugin(ScrollTrigger);gsap.matchMedia().add('(prefe
  const f=$('#tilt'),im=f.querySelector('img');
  f.onpointermove=e=>{const r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;gsap.to(im,{rotateY:x*14,rotateX:-y*14,duration:.4,overwrite:'auto'})};
  f.onpointerleave=()=>gsap.to(im,{rotateY:0,rotateX:0,duration:.6,ease:'elastic.out(1,.5)'});
- gsap.to('.hero',{backgroundPosition:'70% 60%',scrollTrigger:{trigger:'.hero',scrub:true}});
  return()=>{}})}
 // poke milestones
 const _p=poke;poke=function(){_p();if(n%25===0){burst(innerWidth/2,innerHeight/2,60);toast(n+' pokes. Respect.');}try{localStorage.setItem('tofuBest',Math.max(n,+localStorage.getItem('tofuBest')||0))}catch(e){}};
 blob.onclick=poke;
 try{const b=+localStorage.getItem('tofuBest');if(b)$('#msg').textContent='best: '+b+' pokes'}catch(e){}
+</script>
+
+<script>
+// animated contour-ring background, inspired by the logo
+(()=>{const c=document.getElementById('bg'),g=c.getContext('2d');let w,h,d,t=0,sy=0,mx=.5,my=.35;
+const rm=matchMedia('(prefers-reduced-motion:reduce)');
+function fit(){d=Math.min(devicePixelRatio||1,1.5);w=c.width=innerWidth*d;h=c.height=innerHeight*d}fit();addEventListener('resize',fit);
+addEventListener('scroll',()=>sy=scrollY,{passive:true});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true});
+function frame(){
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#021510');gr.addColorStop(.55,'#06261d');gr.addColorStop(1,'#0e6a52');
+ g.fillStyle=gr;g.fillRect(0,0,w,h);
+ const cx=w*(.5+(mx-.5)*.06),cy=h*(.3+(my-.35)*.05)-sy*.12*d,G=Math.max(w,h)/20,R=Math.hypot(w,h)/G+6;
+ g.lineWidth=1.6*d;g.lineJoin='round';
+ for(let k=2;k<R;k++){
+  const a=Math.min(.34,.07+k/R*.3);g.strokeStyle=`rgba(70,240,190,${a})`;g.beginPath();
+  for(let i=0;i<=120;i++){const q=i/120*6.2832,
+   r=k*G+Math.sin(q*3+t*.7+k*.32)*G*.22*(1+k/14)+Math.sin(q*5-t*.5+k*.21)*G*.12+Math.sin(q*2+t*.3)*G*.3;
+   const x=cx+Math.cos(q)*r*1.05,y=cy+Math.sin(q)*r;i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.closePath();g.stroke()}
+ g.fillStyle='rgba(2,21,16,.28)';g.fillRect(0,0,w,h);
+}
+let last=0;(function loop(n){if(!rm.matches&&n-last>33){last=n;t+=.022;frame()}requestAnimationFrame(loop)})(0);frame();
+rm.addEventListener('change',frame);
+})();
 </script>
 </body>
 </html>
